@@ -1,0 +1,100 @@
+Weather API Wrapper Service 🌤️
+
+A high-performance Node.js REST API that fetches weather data for any given city. This project acts as an API Wrapper around the open-source Open-Meteo API and utilizes a Cache-Aside Architecture with Redis to drastically reduce API response times and network latency.
+
+Features
+
+Lightning Fast Caching: Integrates Redis (Upstash) to cache weather data, dropping response times for repeated requests to single-digit milliseconds.
+
+API Chaining: Automatically resolves city names to geographic coordinates (Latitude/Longitude) before fetching the exact weather forecast.
+
+Clean Architecture: Modularized code separating network requests (Services), caching logic (Controllers), and server configuration (Routes).
+
+Keyless External API: Utilizes the free Open-Meteo API, meaning no external API keys are required.
+
+Tech Stack
+
+Runtime: Node.js (ES Modules)
+
+Framework: Express.js
+
+Database / Cache: Redis (Hosted via Upstash)
+
+HTTP Client: Axios
+
+Environment Management: dotenv
+
+Prerequisites
+
+Node.js installed on your machine.
+
+A free Upstash Redis database URL (or a local Redis instance).
+
+Getting Started
+
+Clone the repository and install dependencies:
+
+npm install
+
+
+Set up Environment Variables:
+Create a .env file in the root directory and add the following:
+
+PORT=8000
+REDIS_URL=rediss://default:YOUR_PASSWORD@your_upstash_url.upstash.io:6379
+
+
+Start the Development Server:
+
+npm run dev
+
+
+The server will start on http://localhost:8000.
+
+API Endpoints
+
+1. Health Check
+
+GET /
+
+Response: { "message": "welcome to weather api wrapper service " }
+
+2. Get Weather by City
+
+GET /api/weather/:city
+
+Description: Fetches the current weather for the specified city.
+
+Example: http://localhost:8000/api/weather/tokyo
+
+Response (Cache Hit/Miss):
+
+{
+  "source": "cache", // or "api"
+  "data": {
+    "latitude": 35.6895,
+    "longitude": 139.6917,
+    "current_weather": {
+      "temperature": 18.5,
+      "windspeed": 12.2,
+      "weathercode": 1
+    }
+  }
+}
+
+
+Project Structure
+
+/
+├── .env                    # Environment variables
+├── package.json            
+├── server.js               # Application entry point & Express setup
+└── src/
+    ├── config/
+    │   └── redis.js        # Redis connection initialization
+    ├── controllers/
+    │   └── weatherController.js # Cache logic & request handling
+    ├── routes/
+    │   └── weather.js      # Express router definitions
+    └── services/
+        └── api.js          # Open-Meteo Axios requests & API Chaining
